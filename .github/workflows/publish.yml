@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
       - run: uv build --sdist
       - uses: actions/upload-artifact@v7
         with:
@@ -35,7 +35,7 @@ jobs:
   # cibuildwheel builds them, so the gates only scan (leak-only)
   gates:
     needs: [wheels, sdist]
-    uses: NaNIsaac/.github/.github/workflows/publish-gates.yml@3c147080c0d6968e7ec3fa6e5a848f5ae7bce7c8
+    uses: NaNIsaac/.github/.github/workflows/publish-gates.yml@7650b4b6aa3b7592ab60162406f0ef534bd7cd59
     permissions:
       contents: read
     with:
