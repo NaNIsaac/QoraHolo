@@ -122,3 +122,21 @@ Nucleus contrast is the mean step of the body minus the mean step of the nucleus
 3. its NCC over the cell is above that of every published volume at that wavelength, 0.53.
 
 The row "one index, no content" is shown in every table of results. A volume that passes 1 but not 2 or 3 is reported as smoother, not better.
+
+### 2026-12-29, fourth amendment: the rule for a win, before any reconstruction with QoraHolo
+
+**A volume wins if it beats the best published value at 633 nm on all three measures.**
+
+| Measure | To beat | Where it comes from | Blank cell | Blank cell passes? |
+|---|---:|---|---:|---|
+| S1, index RMSE over the cell | below 0.0089 | MSBP-E, 633 nm | 0.0051 | yes |
+| nucleus contrast | above 0.0010, towards 0.0101 of the design | GPSC, 633 nm | 0 | **no** |
+| NCC over the cell and its 0.5 µm gap | above 0.533 | MSBP-E, 633 nm | 0.865 | yes |
+
+The three values come from two different volumes; no published volume holds all of them. They are compared unrounded, and S1 also has to stay below that of MSBP-E for every changed design.
+
+The blank cell has the shape of the design and one index inside, its mean. It passes two of the three measures by its outline alone, so the nucleus contrast is the only one that asks for content. For that reason a fourth number is reported beside them, not as a condition: the NCC inside the cell, where the blank cell has 0. The published volumes at 633 nm have 0.12 (GPSC), 0.19 (MSBP-E) and 0.13 (MSBP-I).
+
+Blurring does not produce a win. With a Gaussian of 0.3, 0.6, 1.0 or 1.5 µm no published volume at 633 nm passes all three: S1 of MSBP-E falls to 0.0085, but its nucleus contrast falls from 0.0007 to 0.0004 and then below zero.
+
+Every volume made with QoraHolo is reported with the same four numbers and the blank cell beside it, whether it wins or not.
