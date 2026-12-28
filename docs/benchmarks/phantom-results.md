@@ -11,9 +11,9 @@ Volumes made with QoraHolo from the measured projections of zenodo 7233563, scor
 | **to beat** | **< 0.0089** | **> 0.0010** | **> 0.533** | | |
 | Rytov, TV | 0.0095 | 0.0009 | 0.527 | 0.17 | no, misses all three |
 | Rytov, Gerchberg-Papoulis | 0.0106 | -0.0002 | 0.414 | 0.12 | no, misses all three |
-| published GPSC | 0.0106 | 0.0010 | 0.378 | 0.12 | |
+| published GPSC | 0.0106 | 0.0010 | 0.380 | 0.12 | |
 | published MSBP-E | 0.0089 | 0.0006 | 0.534 | 0.19 | |
-| published MSBP-I | 0.0151 | -0.0012 | 0.406 | 0.13 | |
+| published MSBP-I | 0.0151 | -0.0012 | 0.408 | 0.13 | |
 | blank cell, no content | 0.0051 | 0 | 0.865 | 0 | no, contrast |
 | design | 0 | 0.0101 | 1 | 1 | |
 
@@ -21,19 +21,41 @@ Volumes made with QoraHolo from the measured projections of zenodo 7233563, scor
 |---|---:|---:|---:|---:|
 | Rytov, TV | 0.0082 | 0.0021 | 0.624 | 0.27 |
 | Rytov, Gerchberg-Papoulis | 0.0092 | 0.0009 | 0.500 | 0.19 |
-| published GPSC | 0.0100 | 0.0016 | 0.451 | 0.18 |
+| published GPSC | 0.0100 | 0.0016 | 0.445 | 0.18 |
 | published MSBP-E | 0.0086 | 0.0011 | 0.568 | 0.22 |
-| published MSBP-I | 0.0105 | 0.0045 | 0.430 | 0.19 |
+| published MSBP-I | 0.0105 | 0.0045 | 0.418 | 0.18 |
 | blank cell, no content | 0.0051 | 0 | 0.865 | 0 |
 
 At 835 nm, where the phantom scatters less, the TV volume is ahead of every published volume in S1
 and NCC, and behind MSBP-I in nucleus contrast. At both wavelengths the QoraHolo volumes show about
 a fifth of the designed contrast or less.
 
-Averages over the three fitted poses. Between the poses S1 moves by at most 0.00012, the contrast by
-0.00015 and the NCC by 0.015, so the TV volume's distance from the contrast and NCC limits at 633 nm
-is within the uncertainty of the pose, its distance in S1 is not. For every changed design its S1
-stays above that of MSBP-E at 633 nm and below it at 835 nm.
+Averages over the three fitted poses. How far each score moves between the poses (largest minus
+smallest):
+
+| | S1, 633 nm | contrast, 633 nm | NCC, 633 nm | S1, 835 nm | contrast, 835 nm | NCC, 835 nm |
+|---|---:|---:|---:|---:|---:|---:|
+| Rytov, TV | 0.00012 | 0.00015 | 0.010 | 0.00009 | 0.00002 | 0.014 |
+| Rytov, Gerchberg-Papoulis | 0.00003 | 0.00011 | 0.004 | 0.00006 | 0.00005 | 0.009 |
+| published GPSC | 0.00002 | 0.00004 | 0.004 | 0.00006 | 0.00007 | 0.009 |
+| published MSBP-E | 0.00004 | 0.00009 | 0.002 | 0.00002 | 0.00004 | 0.003 |
+| published MSBP-I | 0.00007 | 0.00006 | 0.002 | 0.00010 | 0.00008 | 0.016 |
+
+All volumes are scored in the same three poses, so a difference counts as real here only if it has
+the same sign in every pose. The TV volume against the published volume that sets each limit:
+
+| Rytov, TV, minus the best published | pose 1 | pose 2 | pose 3 | |
+|---|---:|---:|---:|---|
+| S1 at 633 nm, MSBP-E | +0.00059 | +0.00056 | +0.00051 | worse |
+| contrast at 633 nm, GPSC | +0.00003 | -0.00005 | -0.00007 | cannot be told apart |
+| NCC at 633 nm, MSBP-E | -0.0098 | -0.0086 | -0.0022 | slightly worse |
+| S1 at 835 nm, MSBP-E | -0.00046 | -0.00038 | -0.00041 | better |
+| contrast at 835 nm, MSBP-I | -0.00244 | -0.00236 | -0.00239 | worse |
+| NCC at 835 nm, MSBP-E | +0.062 | +0.050 | +0.054 | better |
+
+These ranges cover the pose only. There is one measurement per wavelength, so what noise in the
+projections does to the scores is not known. For every changed design the S1 of the TV volume stays
+above that of MSBP-E at 633 nm and below it at 835 nm.
 
 - Settings chosen on the held-out projections: the stored phase, TV weight 0.01 with 20 iterations at
   both wavelengths, Gerchberg-Papoulis with 20 iterations at 633 nm and 10 at 835 nm. Relative field
