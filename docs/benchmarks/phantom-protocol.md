@@ -161,3 +161,10 @@ Same grid and depth as the first-order runs. Outside the measured aperture the f
 That is seven settings per wavelength, compared by the same held-out residual. The best one is run on all projections and scored with the four numbers of the rule above, once. If it does not win, no further setting is tried on this rule; the reason is written down instead.
 
 Both runners were tried on a simulated sphere with a denser core (64 × 64 × 48 voxels, 30 projections at 47°, phase noise 0.02 rad, noise-free amplitude): index RMSE 0.00101 with Gerchberg-Papoulis, 0.00080 with TV and 0.00051 with the multi-slice model, against 0.00371 for an empty volume. The simulation uses the same propagation model as the solver, so this checks the runners, not the model.
+
+### 2026-12-29, additions after the runs
+
+Neither changes a score, a setting or the rule for a win.
+
+1. After the multi-slice volume at 633 nm had been scored, a check was added: the nucleus contrast with the mask turned and mirrored to wrong places in the cell. It is reported with the results as a limit of the win.
+2. The scoring code was put into the repository as `benchmarks/phantom/score.py`, with the fitted poses in `poses.json`.

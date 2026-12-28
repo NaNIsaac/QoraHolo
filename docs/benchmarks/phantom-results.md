@@ -1,10 +1,18 @@
 # Results on the measured phantom
 
 Volumes made with QoraHolo from the measured projections of zenodo 7233563, scored by the rules in
-[phantom-protocol.md](phantom-protocol.md). A volume wins if it beats the best published value at
+[phantom-protocol.md](phantom-protocol.md). The commands that give these tables from the public record
+are in [benchmarks/phantom](../../benchmarks/phantom/README.md). A volume wins if it beats the best published value at
 633 nm on all three of S1, nucleus contrast and NCC.
 
-## Multi-slice, 2026-12-29: a win
+## Multi-slice, 2026-12-29: a win, with limits
+
+At 633 nm the multi-slice volume beats the best published value on all three measures, in every
+fitted pose and for every changed design. It is one phantom from one group, measured once per
+wavelength, and the inside of the cell is still far from resolved: the nucleus contrast is a fifth of
+the designed one, and the nucleus stands out from its surroundings no more than in the published
+volumes, because the lead in contrast comes from less shading across the cell. The volume was scored
+once, with settings listed before the run.
 
 | 633 nm | S1, index RMSE | nucleus contrast | NCC | NCC inside the cell | all three? |
 |---|---:|---:|---:|---:|---|
@@ -26,16 +34,30 @@ At 835 nm, not used for the rule: S1 0.0080, nucleus contrast 0.0027, NCC 0.624,
 0.32. S1 and NCC are ahead of every published volume in all three poses, the contrast is behind that
 of MSBP-I (0.0045).
 
-What the win does not say:
+The limits in detail:
 
 - **The cell is still far from resolved.** The contrast is a fifth of the designed 0.0101, and a
   blank cell of the right shape still has a lower S1 and a higher NCC.
-- **The nucleus does not stand out more than in the published volumes.** With the nucleus mask turned
-  or mirrored to 23 wrong places in the cell, the true place gives the highest contrast in all three
-  volumes tested, so the signal belongs to the nucleus. But the true place exceeds the mean of the
-  wrong places by 0.0023 here, 0.0025 in MSBP-E and 0.0022 in GPSC (first pose, nucleus with its
-  nucleoli and lines). The published volumes carry a shading across the cell that lowers their
-  contrast; this one has almost none. This check was added after the score and is not part of the rule.
+- **One phantom, one group.** Nothing here shows that the order of the methods holds for another
+  sample or another instrument.
+- **The nucleus does not stand out more than in the published volumes.** The nucleus mask was turned
+  and mirrored to 23 wrong places in the cell (first pose, nucleus with its nucleoli and lines). The
+  true place gives the highest contrast in every volume except MSBP-I at 633 nm, where one wrong place
+  is slightly higher, so the signal belongs to the nucleus. How far
+  it lies above the mean of the wrong places is about the same for the multi-slice volume, MSBP-E and
+  GPSC; at 633 nm MSBP-I is ahead of all of them. The lead in contrast therefore comes from less
+  shading across the cell. The large contrast of MSBP-I at 835 nm is mostly shading too. This check was
+  added after the score and is not part of the rule.
+
+  | Contrast above the mean of the wrong places | 633 nm | 835 nm |
+  |---|---:|---:|
+  | multi-slice | 0.0023 | 0.0025 |
+  | Rytov, TV | 0.0018 | 0.0019 |
+  | Rytov, Gerchberg-Papoulis | 0.0022 | 0.0023 |
+  | published GPSC | 0.0022 | 0.0023 |
+  | published MSBP-E | 0.0025 | 0.0025 |
+  | published MSBP-I | 0.0035 | 0.0014 |
+
 - One measurement per wavelength: what noise in the projections does to the scores is not known.
 - The solver had not settled: the held-out residual was still falling at 30 iterations, the most the
   listed settings allow.
