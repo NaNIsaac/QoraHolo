@@ -10,7 +10,7 @@ Written before any volume of these data was scored by the measures below and bef
 
 - The low-contrast designs have empty lumens, but every instrument sees material there; the authors name resin left inside. The design is not a truth for them.
 - For high contrast the design is the printed object: its fine structure correlates with the measured volumes and not with the design mirrored, turned or exchanged for the other phantom. The published mass ratios are reproduced from the files within 2 points.
-- The 878 nm holograms are regular (below). At 632 nm only 52 of 90 views lie on one circle of illumination directions, some show almost no fringes, and the aperture edge lies beyond the sampling limit of the camera. The third instrument records intensities, for which QoraHolo has no model.
+- The 878 nm holograms are regular (below). At 632 nm only 52 of 90 views lie on one circle of illumination directions, at least one shows almost no fringes, and the aperture edge lies beyond the sampling limit of the camera. The third instrument records intensities, for which QoraHolo has no model.
 
 ## What the 878 nm holograms show
 
