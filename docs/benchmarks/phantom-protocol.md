@@ -140,3 +140,12 @@ The blank cell has the shape of the design and one index inside, its mean. It pa
 Blurring does not produce a win. With a Gaussian of 0.3, 0.6, 1.0 or 1.5 µm no published volume at 633 nm passes all three: S1 of MSBP-E falls to 0.0085, but its nucleus contrast falls from 0.0007 to 0.0004 and then below zero.
 
 Every volume made with QoraHolo is reported with the same four numbers and the blank cell beside it, whether it wins or not.
+
+### 2026-12-29, candidate settings for the first-order runs, listed before the first run
+
+Grid: the pixel of the projections in all three directions, depth 56 µm. Amplitudes below 0.05, which the files contain down to negative values, are set to 0.05 before the logarithm.
+
+- Phase: as stored in the file, or unwrapped again by QoraHolo.
+- Solver: none; Gerchberg-Papoulis with 5, 10, 20 or 40 iterations; FISTA-TV with 20 iterations and a weight of 0.003, 0.01, 0.03 or 0.1.
+
+That is 18 settings per wavelength. Each is run without the held-out projections and compared by the relative field error of the held-out projections, computed from the volume by beam propagation inside the measured aperture. The best Gerchberg-Papoulis and the best TV setting are then run on all projections and scored.
