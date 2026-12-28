@@ -66,4 +66,28 @@ If after step 4 the multi-slice volume at 633 nm is not better than the best pub
 
 ## Amendments
 
-None.
+### 2026-12-29, before any score was computed
+
+Made after reading the files and looking at the volumes. No reconstruction with QoraHolo exists yet and no error against the design has been calculated.
+
+1. **The rods in the design file are not the rods that were printed.** Seen along the optical axis, the rods form a barcode in x and in y. Normalised cross-correlation of these barcodes, best over shift, scale, direction and mirror:
+
+   | Compared | Long strips | Windows of 12 µm | Single layers (835 nm MSBP-I) |
+   |---|---:|---:|---:|
+   | measured volume with measured volume | 0.72 to 0.95 (15 pairs, also across wavelengths) | 0.81 to 0.91 (3 pairs) | 0.69 to 0.92 |
+   | design with measured volume | 0.34 to 0.44 | 0.48 to 0.50 | 0.50 to 0.63 |
+   | random rods of the same kind with measured volume | mean 0.41, highest 0.48 | mean 0.48, highest 0.54 | mean 0.60, highest 0.68 |
+
+   The design does no better than random rods. The short windows rule out the bending of the print as the reason. The paper calls the rods pseudo-random; the file seems to hold another draw of them. **An index error over the whole block against this file has no meaning and is dropped.**
+
+2. **The cell target is the printed one.** Fitted on the cell alone, its inner structure (nucleus, nucleoli, line target, index gradient) selects the same mirror case in all three volumes at 835 nm (NCC 0.55 to 0.63 against 0.42 to 0.57 for the other cases) and in GPSC and MSBP-E at 633 nm (0.54 and 0.55 against at most 0.44). The 633 nm MSBP-I volume was not fitted: the start point was wrong.
+
+3. Changed scores. S1, S2, S3 and S5 are taken over the **cell target**, the region the paper also evaluates, grown by the 0.5 µm gap that the design keeps free of rods. The rods still do what they were printed for: the light has to cross them. S6 splits the cell into its body, its nucleus with nucleoli, and its line target. For the block, only quantities that do not depend on where a rod lies are kept: mass ratio (S4) and filled fraction. The rods are checked against the data instead, by the field residual on the held-out illuminations.
+
+4. The stop rule applies to S1 over the cell at 633 nm.
+
+5. The published files differ in axis order (GPSC against the other two) and in content (GPSC holds the index, the others the step from the oil). Each file gets its own arrangement of axes. All scores use the index **step** from the immersion oil, because the oil index is 1.5068 at 835 nm and 1.5123 at 633 nm while the design is given for one wavelength only. The dispersion of the resin is not known and is stated beside the 835 nm scores.
+
+6. The print is smaller than the design: single fits of the cell give scales of 0.94 to 0.99 across and 0.89 to 0.95 along the axis for GPSC and MSBP-E. The limit of ±3 % is widened to ±12 %. The pose is fitted on the cell.
+
+7. The files hold 172 projections at 633 nm and 171 at 835 nm, not 180; the last one is along the axis. Mean angles are 49.6° and 46.7° in place of 47°. Every tenth projection is held out as planned. The largest step of the design is 0.027 and its filled fraction 28 %, near the printed 0.03 and 25 %. The phase noise has not been checked yet: the corners of the projections are filled with zeros, and an object-free region has to be chosen.
