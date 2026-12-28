@@ -11,8 +11,9 @@ import time
 from pathlib import Path
 
 import numpy as np
-import qoraholo as qh
 from scipy.io import loadmat
+
+import qoraholo as qh
 
 HOLD_OUT = 10
 DEPTH = 56.0
