@@ -149,3 +149,15 @@ Grid: the pixel of the projections in all three directions, depth 56 µm. Amplit
 - Solver: none; Gerchberg-Papoulis with 5, 10, 20 or 40 iterations; FISTA-TV with 20 iterations and a weight of 0.003, 0.01, 0.03 or 0.1.
 
 That is 18 settings per wavelength. Each is run without the held-out projections and compared by the relative field error of the held-out projections, computed from the volume by beam propagation inside the measured aperture. The best Gerchberg-Papoulis and the best TV setting are then run on all projections and scored.
+
+### 2026-12-29, candidate settings for the multi-slice runs, listed before the first run and before any first-order result was seen
+
+Same grid and depth as the first-order runs. Outside the measured aperture the files hold phase 0 and amplitude 1, a field ratio of 1, and it is used as it stands.
+
+- Start: the first-order setting with the lowest held-out residual, of either solver, run again without the held-out projections.
+- All projections in every step, with momentum, the automatic step and the obliquity weight; the index is not allowed below that of the oil.
+- TV weight 0, 0.01, 0.03, 0.1 or 0.3 with 10 iterations, then the two best weights with 30.
+
+That is seven settings per wavelength, compared by the same held-out residual. The best one is run on all projections and scored with the four numbers of the rule above, once. If it does not win, no further setting is tried on this rule; the reason is written down instead.
+
+Both runners were tried on a simulated sphere with a denser core (64 × 64 × 48 voxels, 30 projections at 47°, phase noise 0.02 rad, noise-free amplitude): index RMSE 0.00101 with Gerchberg-Papoulis, 0.00080 with TV and 0.00051 with the multi-slice model, against 0.00371 for an empty volume. The simulation uses the same propagation model as the solver, so this checks the runners, not the model.
