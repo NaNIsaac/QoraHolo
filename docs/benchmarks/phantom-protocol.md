@@ -99,3 +99,26 @@ Made after reading the files and looking at the volumes. No reconstruction with 
 3. The 633 nm GPSC file gives a voxel of 0.20057 µm, the same number as the 835 nm file. Its projections span 646 × 0.21873 µm = 141.30 µm, which over 678 voxels is 0.20840 µm. The tie finds the file's scale 3.9 % off in x and 3.8 % in y, against 3.8 % from this arithmetic. The scale of the tie corrects it.
 4. The cell has the same size at both wavelengths within 1 to 3 %, but the rods around it are 5 % closer together in the 835 nm data. Either the lattice shrank between the measurements or two prints were measured; the paper does not say. The two wavelengths are therefore registered separately, and the shrinkage given above holds for the cell only.
 5. Repeating the cell fit from three starts moves the pose by up to 0.1 µm, 1.0° and 1.5 %. The spread of each score over these three poses is quoted with it, next to the spread from the design's own uncertainty.
+
+### 2026-12-29, third amendment, after scoring the published volumes and before any reconstruction with QoraHolo
+
+Scores of the published volumes over the cell, S1 for the best of three fitted poses (they differ by less than 0.0001):
+
+| | S1, 633 nm | S1, 835 nm | nucleus contrast, 633 nm | nucleus contrast, 835 nm |
+|---|---:|---:|---:|---:|
+| GPSC | 0.0106 | 0.0100 | 0.0010 | 0.0017 |
+| MSBP-E | **0.0089** | **0.0086** | 0.0006 | 0.0012 |
+| MSBP-I | 0.0151 | 0.0105 | -0.0012 | 0.0045 |
+| design | 0 | 0 | 0.0101 | 0.0101 |
+| cell shape with one index, no content | 0.0051 | 0.0051 | 0 | 0 |
+| empty | 0.0235 | 0.0235 | 0 | 0 |
+
+Nucleus contrast is the mean step of the body minus the mean step of the nucleus with its nucleoli.
+
+**S1 alone can be won by smoothing.** A cell of the right shape without any content scores lower than all three published volumes. The condition for a win is therefore made stricter. At 633 nm a new volume is better than the published ones only if
+
+1. its S1 is below 0.0089 for the design and below that of MSBP-E for every changed design, as before, and
+2. its nucleus contrast is above that of every published volume at that wavelength, 0.0010, and
+3. its NCC over the cell is above that of every published volume at that wavelength, 0.53.
+
+The row "one index, no content" is shown in every table of results. A volume that passes 1 but not 2 or 3 is reported as smoother, not better.
