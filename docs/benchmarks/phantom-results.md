@@ -4,6 +4,47 @@ Volumes made with QoraHolo from the measured projections of zenodo 7233563, scor
 [phantom-protocol.md](phantom-protocol.md). A volume wins if it beats the best published value at
 633 nm on all three of S1, nucleus contrast and NCC.
 
+## Multi-slice, 2026-12-29: a win
+
+| 633 nm | S1, index RMSE | nucleus contrast | NCC | NCC inside the cell | all three? |
+|---|---:|---:|---:|---:|---|
+| **to beat** | **< 0.0089** | **> 0.0010** | **> 0.533** | | |
+| **multi-slice** | **0.0084** | **0.0020** | **0.581** | **0.26** | **yes** |
+| best published value | 0.0089 | 0.0010 | 0.534 | 0.19 | from two volumes |
+| blank cell, no content | 0.0051 | 0 | 0.865 | 0 | no, contrast |
+| design | 0 | 0.0101 | 1 | 1 | |
+
+| Multi-slice minus the best published, 633 nm | pose 1 | pose 2 | pose 3 | range of the score over the poses |
+|---|---:|---:|---:|---:|
+| S1, MSBP-E | -0.00048 | -0.00048 | -0.00053 | 0.00009 |
+| nucleus contrast, GPSC | +0.00114 | +0.00107 | +0.00104 | 0.00014 |
+| NCC, MSBP-E | +0.044 | +0.044 | +0.051 | 0.009 |
+
+S1 is also below that of MSBP-E for every changed design, by 0.0003 to 0.0007, in all three poses.
+
+At 835 nm, not used for the rule: S1 0.0080, nucleus contrast 0.0027, NCC 0.624, NCC inside the cell
+0.32. S1 and NCC are ahead of every published volume in all three poses, the contrast is behind that
+of MSBP-I (0.0045).
+
+What the win does not say:
+
+- **The cell is still far from resolved.** The contrast is a fifth of the designed 0.0101, and a
+  blank cell of the right shape still has a lower S1 and a higher NCC.
+- **The nucleus does not stand out more than in the published volumes.** With the nucleus mask turned
+  or mirrored to 23 wrong places in the cell, the true place gives the highest contrast in all three
+  volumes tested, so the signal belongs to the nucleus. But the true place exceeds the mean of the
+  wrong places by 0.0023 here, 0.0025 in MSBP-E and 0.0022 in GPSC (first pose, nucleus with its
+  nucleoli and lines). The published volumes carry a shading across the cell that lowers their
+  contrast; this one has almost none. This check was added after the score and is not part of the rule.
+- One measurement per wavelength: what noise in the projections does to the scores is not known.
+- The solver had not settled: the held-out residual was still falling at 30 iterations, the most the
+  listed settings allow.
+
+Settings chosen on the held-out projections at both wavelengths: start from Rytov with TV, TV weight
+0.01, 30 iterations. Relative field error of the held-out projections: 0.38 to 0.29 at 633 nm, 0.33
+to 0.30 at 835 nm. Time on an RTX 5070 for the volume from all projections: 194 s at 633 nm, 118 s at
+835 nm; with all seven settings 15 and 9 minutes.
+
 ## First order (Rytov), 2026-12-29: no win
 
 | 633 nm | S1, index RMSE | nucleus contrast | NCC | NCC inside the cell | all three? |
