@@ -27,8 +27,8 @@ Volumes made with QoraHolo from the measured projections of zenodo 7233563, scor
 | blank cell, no content | 0.0051 | 0 | 0.865 | 0 |
 
 At 835 nm, where the phantom scatters less, the TV volume is ahead of every published volume in S1
-and NCC, and behind MSBP-I in nucleus contrast. At both wavelengths the contrast found is a fifth of
-the designed one or less.
+and NCC, and behind MSBP-I in nucleus contrast. At both wavelengths the QoraHolo volumes show about
+a fifth of the designed contrast or less.
 
 Averages over the three fitted poses. Between the poses S1 moves by at most 0.00012, the contrast by
 0.00015 and the NCC by 0.015, so the TV volume's distance from the contrast and NCC limits at 633 nm
