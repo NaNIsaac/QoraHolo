@@ -162,6 +162,9 @@ repository's `docs/`, and the same pages read on GitHub:
 - [Architecture](docs/ARCHITECTURE.md) — how the C++ and CUDA code is laid out
 - [Cross-check of the sphere models](docs/crosscheck.md) — QoraHolo against two independent codes
 - [The TV solver on the GPU](docs/tv_kernels.md) — the kernels and their measurements
+- [Measured phantom](docs/benchmarks/phantom-results.md) — QoraHolo beside three published reconstructions
+  of one 3D-printed cell phantom, with what the comparison does not show ([protocol](docs/benchmarks/phantom-protocol.md),
+  [how to run it](benchmarks/phantom/README.md))
 - [Findings](docs/FINDINGS.md), [the paper draft](docs/PAPER.md) and [what BCDI and ODT share](docs/bcdi_vs_odt.md)
 
 The sidebars and the list of published pages come from [docs/nav.json](docs/nav.json).
@@ -511,6 +514,7 @@ src/cuda/           cuFFT + kernels
 src/common.hpp      index and physics helpers compiled for host and device
 tests/              GoogleTest; CUDA tests skip without a device
 bench/              per-stage timing
+benchmarks/         comparison with published reconstructions of a measured phantom
 python/             nanobind module and the qoraholo package
 examples/           quickstart.cpp, readme_figure.py, bpm_figure.py
 ```
