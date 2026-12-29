@@ -85,6 +85,19 @@ What applies from here on:
 
 The rule for a win, the changed designs and the three poses stay as they were.
 
+The first scoring of the published 878 nm volumes, with the regions and limits as first written, beside the one that applies:
+
+| Phantom | Scoring | S1 | C | NCC | NCC inside | Mass ratio | Lumen voxels |
+|---|---|---|---|---|---|---|---|
+| MLO | first | 0.0197 | 0.0098 | 0.303 | 0.199 | 0.49 | 47 |
+| MLO | applies | 0.0155 | 0.0085 | 0.413 | 0.398 | 0.60 | 3,530,118 |
+| MLO, blank shape | first | 0.0065 | 0 | 0.857 | 0 | 0.98 | |
+| MLO, blank shape | applies | 0.0125 | 0 | 0.388 | 0 | 1.00 | |
+| MTLO | first | 0.0089 | 0.0201 | 0.729 | 0.580 | 0.91 | 19 |
+| MTLO | applies | 0.0088 | 0.0311 | 0.793 | 0.746 | 0.92 | 79,367 |
+| MTLO, blank shape | first | 0.0052 | 0 | 0.905 | 0 | 0.97 | |
+| MTLO, blank shape | applies | 0.0100 | 0 | 0.636 | 0 | 1.00 | |
+
 ### 2026-12-29: values to beat
 
 `benchmarks/organoid/score.py`, high contrast, mean over the three poses with the largest minus the smallest in brackets:
@@ -102,4 +115,4 @@ The rule for a win, the changed designs and the three poses stay as they were.
 
 S1 of the 878 nm volumes for the changed designs lies between 0.0147 and 0.0168 for MLO and between 0.0084 and 0.0101 for MTLO.
 
-The published volume of MTLO is close to the design. That of MLO is not: its lower part is mostly noise, and the blank shape has a better S1. Its fitted length along the axis is 21 to 22 % below the design, against 10 % for MTLO. Part of that may be the fit following the noise and not the printed object, and our volumes are scored in the same poses.
+The published volume of MTLO is close to the design. That of MLO is not: its lower part is mostly noise, and the blank shape has a better S1 (0.0125 against 0.0155), so a better S1 than the published volume of MLO proves little by itself. Its fitted length along the axis is 21 to 22 % below the design, against 10 % for MTLO. Part of that may be the fit following the noise and not the printed object, and our volumes are scored in the same poses.
