@@ -149,61 +149,69 @@ def fit(volume: np.ndarray, target: np.ndarray, outline: np.ndarray, start: np.n
 
 
 def tie(reference: np.ndarray, own: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
-    """Our volume turned or mirrored like the published one, its pose on it, and the NCC.
+    """Our volume, flipped or mirrored if need be, its pose on the published one, and the NCC.
 
-    The published volume decides alone where the two are compared; the design is not read. All
-    16 ways to turn and mirror a volume about the optical axis and along it are tried first.
+    The published volume decides alone where the two are compared; the design is not read. Every
+    turn about the optical axis in steps of 10 degrees, with and without a flip along the axis and
+    a mirror, is tried on a coarse grid; the five best that differ are fitted.
     """
     smooth = blurred(reference, 2.0)
     label, _ = ndimage.label(smooth > 0.25 * np.percentile(smooth, 99.9))
     body = label == 1 + np.argmax(np.bincount(label.ravel())[1:])
-    near = ndimage.distance_transform_edt(~body, sampling=VOXEL) <= 6
-    index = np.argwhere(near)
+    index = np.argwhere(ndimage.distance_transform_edt(~body, sampling=VOXEL) <= 6)
     centre = positions(np.argwhere(body), body.shape).mean(1)
     rng = np.random.default_rng(0)
-    target = {sigma: blurred(reference, sigma) for sigma in (2.0, 1.0, 0.5)}
-
-    def points(count):
-        return positions(index[rng.integers(len(index), size=count)], body.shape)
+    limit = np.r_[60, 60, 60, 360, LIMIT[4:]]
 
     def loss(q, v, p, t):
-        over = np.maximum(abs(q * UNIT / LIMIT) - 1, 0).sum()
+        over = np.maximum(abs(q * UNIT / limit) - 1, 0).sum()
         return 5 * over - ncc(t, sample(v, move(p, q * UNIT, centre), OWN))
 
-    def refine(v, pose, count, sigma, rounds):
-        p = points(count)
+    def refine(way, pose, sigma, count, rounds):
+        p = positions(index[rng.integers(len(index), size=count)], body.shape)
+        extra = (soft[way, sigma], p, sample(blurred(reference, sigma), p))
         options = {"maxiter": rounds, "xtol": 3e-3, "ftol": 1e-6, "direc": np.eye(9) * 0.5}
-        extra = (v, p, sample(target[sigma], p))
         return minimize(loss, pose, args=extra, method="Powell", options=options)
 
-    grid = [np.arange(-n // 2, n // 2) * 1.0 for n in body.shape * VOXEL.astype(np.float64)]
-    mesh = np.stack(np.meshgrid(*grid, indexing="ij")).reshape(3, -1)
+    ways = {w: own[:: -1 if w[0] else 1, :, :: -1 if w[1] else 1] for w in product((0, 1), (0, 1))}
+    filtered = {g: ndimage.gaussian_filter(own, g / OWN) for g in (2.0, 1.0, 0.5)}
+    soft = {
+        ((flip, mirror), g): np.ascontiguousarray(v[:: 1 - 2 * flip, :, :: 1 - 2 * mirror])
+        for g, v in filtered.items()
+        for flip, mirror in ways
+    }
+    pitch = 2.0
+    grid = [np.arange(-n / 2, n / 2, pitch) for n in body.shape * VOXEL]
     shape = tuple(len(g) for g in grid)
-    fixed = np.fft.rfftn(sample(target[2.0], mesh).reshape(shape))
-    soft = ndimage.gaussian_filter(own, 2.0 / OWN)
+    mesh = np.stack(np.meshgrid(*grid, indexing="ij")).reshape(3, -1)
+    fixed = sample(smooth, mesh).reshape(shape)
+    fixed = np.conj(np.fft.rfftn(fixed - fixed.mean()))
     found = []
-    for flip, mirror, turn in product((False, True), (False, True), range(4)):
-
-        def oriented(v, flip=flip, mirror=mirror, turn=turn):
-            v = v[::-1] if flip else v
-            v = v[:, :, ::-1] if mirror else v
-            return np.ascontiguousarray(np.rot90(v, turn, (1, 2)))
-
-        v = oriented(soft)
-        moving = np.fft.rfftn(sample(v, mesh, OWN).reshape(shape))
-        overlap = np.fft.irfftn(moving * np.conj(fixed), shape)
+    for way, angle in product(ways, range(0, 360, 10)):
+        pose = np.r_[np.zeros(3), angle, np.zeros(5)]
+        moving = sample(soft[way, 2.0], move(mesh, pose, centre), OWN).reshape(shape)
+        spread = np.linalg.norm(moving - moving.mean())
+        overlap = np.fft.irfftn(np.fft.rfftn(moving - moving.mean()) * fixed, shape) / spread
         shift = np.array(np.unravel_index(overlap.argmax(), shape))
-        shift = np.where(shift > np.array(shape) / 2, shift - shape, shift)
-        start = np.r_[shift, np.zeros(6)] / UNIT
-        r = refine(v, start, 6000, 2.0, 2)
-        found.append((r.fun, (flip, mirror, turn), r.x, oriented))
-    found.sort(key=lambda f: f[0])
-    _, way, pose, oriented = found[0]
-    print(f"  orientation {way}, NCC {-found[0][0]:.3f}; the next best {-found[1][0]:.3f}")
-    for sigma, count in ((1.0, 25000), (0.5, 60000)):
-        r = refine(oriented(ndimage.gaussian_filter(own, sigma / OWN)), pose, count, sigma, 6)
-        pose = r.x
-    return oriented(own), pose * UNIT, centre, -float(r.fun)
+        shift = np.where(shift > np.array(shape) / 2, shift - shape, shift) * pitch
+        pose[:3] = Rotation.from_euler("x", angle, degrees=True).as_matrix() @ shift
+        found.append((overlap.max(), way, pose))
+    best = []
+    for _, way, pose in sorted(found, key=lambda f: -f[0]):
+        apart = [w != way or abs((q[3] - pose[3] + 180) % 360 - 180) > 20 for w, q in best]
+        if all(apart):
+            best.append((way, pose))
+        if len(best) == 5:
+            break
+    tried = [(w, refine(w, q / UNIT, 2.0, 8000, 3)) for w, q in best]
+    tried = [(w, refine(w, r.x, 1.0, 15000, 3)) for w, r in tried]
+    tried.sort(key=lambda t: t[1].fun)
+    for (flip, mirror), r in tried:
+        print(f"    flip {flip} mirror {mirror} turn {r.x[3]:7.1f} NCC {-r.fun:.3f}")
+    way, r = tried[0]
+    r = refine(way, r.x, 1.0, 25000, 6)
+    r = refine(way, r.x, 0.5, 60000, 6)
+    return np.ascontiguousarray(ways[way]), r.x * UNIT, centre, -float(r.fun)
 
 
 def fit_reference(path: Path, phantom: str, seed: int):
@@ -232,6 +240,7 @@ def score(path: Path, phantom: str, system: str | Path, poses: list) -> dict:
         reference = read(path, phantom, REFERENCE)
         own = np.load(system).astype(np.float32)
         volume, placed, centre, quality = tie(reference, own)
+        print(f"  {system.stem}: tie {np.round(placed, 2).tolist()}, NCC {quality:.4f}", flush=True)
         voxel = OWN
     else:
         volume = read(path, phantom, system)

@@ -148,3 +148,25 @@ Written after a first-order run for MTLO and MLO on fields without the first cor
 Written before any volume of ours was scored. A volume of ours is turned and mirrored in the 16 possible ways about and along the optical axis, the best is found by the NCC with the published 878 nm volume, and nine parameters are then fitted as for the poses. The fit reads the published volume only. Check: the published volumes, resampled to our grid with a known pose, noise, a quarter turn and a flip, come back with a median error of 0.09 µm for a point, at most 0.23 µm.
 
 The rule marks 97 of the 180 views of MLO as cut off: 1 to 42, 44, 46 to 64 and 146 to 180. The first-order volumes of MLO describe the held-out views worse than an empty volume does (1.40 against 1); the multi-slice run starts from the best of them all the same, as listed.
+
+### 2026-12-29: first scoring of our volumes, and a fault in the tie
+
+Our volumes were scored once and **won on neither phantom**. The tie of our volumes to the published one was wrong in that scoring:
+
+- It tried quarter turns and allowed 10° around them. All three volumes of MTLO stopped at the 10° limit.
+- The volumes of MLO came out in different orientations, two of them upside down against the other two, with an NCC of 0.42 to 0.48.
+- The check of the tie had used a turn of 1.5° and could not show this.
+
+| First scoring, faulty tie | S1 | C | NCC | NCC of the tie |
+|---|---|---|---|---|
+| MLO, published 878 nm | 0.0155 | 0.0085 | 0.413 | |
+| MLO, multi-slice | 0.0190 | 0.0005 | 0.081 | 0.479 |
+| MLO, multi-slice without the cut-off views | 0.0200 | 0.0000 | 0.053 | 0.418 |
+| MLO, Rytov with Gerchberg-Papoulis | 0.0190 | -0.0009 | 0.028 | 0.483 |
+| MLO, Rytov with TV | 0.0199 | -0.0007 | 0.030 | 0.433 |
+| MTLO, published 878 nm | 0.0088 | 0.0311 | 0.793 | |
+| MTLO, multi-slice | 0.0123 | 0.0280 | 0.644 | 0.900 |
+| MTLO, Rytov with Gerchberg-Papoulis | 0.0125 | 0.0286 | 0.634 | 0.910 |
+| MTLO, Rytov with TV | 0.0123 | 0.0292 | 0.650 | 0.909 |
+
+Only the tie is changed, **after these scores were seen**: every turn about the optical axis in steps of 10° is tried, with and without a flip and a mirror, and the turn is then free. It still reads the published volume and not the design. Checked before the second scoring on both published volumes with turns of 27° and -64° besides the flip and quarter turn: median error of a point 0.04 µm, at most 0.11 µm. Volumes, settings, poses, regions and the rule for a win are the same. The volumes are scored a second time with it, and both scorings are reported.
