@@ -1,6 +1,9 @@
-"""Scores of the published volumes on the design of the two high-contrast organoid phantoms.
+"""Scores on the design of the two high-contrast organoid phantoms.
 
-    python benchmarks/organoid/score.py <reconstructions .mat> <output .json> [--jobs N]
+    python benchmarks/organoid/score.py <reconstructions .mat> <output .json> [--own <folder>]
+
+Scores the published volumes and, with --own, every `<phantom>_*.npy` that first_order.py and
+multi_slice.py left there: the index step, order (z, y, x), voxels of 0.3025 µm.
 
 Needs numpy, scipy and h5py. The rules are in docs/benchmarks/organoid-protocol.md.
 """
@@ -9,6 +12,7 @@ import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 
 import h5py
@@ -21,6 +25,7 @@ PHANTOMS = ("MLO", "MTLO")
 REFERENCE = "NIR-HT"
 OTHERS = ("VIS-HT", "IDT")
 VOXEL = np.array([1.0, 0.25, 0.25])
+OWN = np.full(3, 2048 / 512 * 5.5 / 72.73)
 MARGIN = 1.0
 INDEX_ERROR = 0.0014
 SURFACE_ERROR = 0.25
@@ -61,8 +66,8 @@ def positions(index: np.ndarray, shape: tuple) -> np.ndarray:
     return (index.T - (np.array(shape)[:, None] - 1) / 2).astype(np.float32) * VOXEL[:, None]
 
 
-def sample(volume: np.ndarray, points: np.ndarray) -> np.ndarray:
-    index = points / VOXEL[:, None] + (np.array(volume.shape)[:, None] - 1) / 2
+def sample(volume: np.ndarray, points: np.ndarray, voxel: np.ndarray = VOXEL) -> np.ndarray:
+    index = points / voxel[:, None] + (np.array(volume.shape)[:, None] - 1) / 2
     return ndimage.map_coordinates(volume, index, order=1, output=np.float32)
 
 
@@ -143,6 +148,64 @@ def fit(volume: np.ndarray, target: np.ndarray, outline: np.ndarray, start: np.n
     return pose * UNIT, -float(r.fun)
 
 
+def tie(reference: np.ndarray, own: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """Our volume turned or mirrored like the published one, its pose on it, and the NCC.
+
+    The published volume decides alone where the two are compared; the design is not read. All
+    16 ways to turn and mirror a volume about the optical axis and along it are tried first.
+    """
+    smooth = blurred(reference, 2.0)
+    label, _ = ndimage.label(smooth > 0.25 * np.percentile(smooth, 99.9))
+    body = label == 1 + np.argmax(np.bincount(label.ravel())[1:])
+    near = ndimage.distance_transform_edt(~body, sampling=VOXEL) <= 6
+    index = np.argwhere(near)
+    centre = positions(np.argwhere(body), body.shape).mean(1)
+    rng = np.random.default_rng(0)
+    target = {sigma: blurred(reference, sigma) for sigma in (2.0, 1.0, 0.5)}
+
+    def points(count):
+        return positions(index[rng.integers(len(index), size=count)], body.shape)
+
+    def loss(q, v, p, t):
+        over = np.maximum(abs(q * UNIT / LIMIT) - 1, 0).sum()
+        return 5 * over - ncc(t, sample(v, move(p, q * UNIT, centre), OWN))
+
+    def refine(v, pose, count, sigma, rounds):
+        p = points(count)
+        options = {"maxiter": rounds, "xtol": 3e-3, "ftol": 1e-6, "direc": np.eye(9) * 0.5}
+        extra = (v, p, sample(target[sigma], p))
+        return minimize(loss, pose, args=extra, method="Powell", options=options)
+
+    grid = [np.arange(-n // 2, n // 2) * 1.0 for n in body.shape * VOXEL.astype(np.float64)]
+    mesh = np.stack(np.meshgrid(*grid, indexing="ij")).reshape(3, -1)
+    shape = tuple(len(g) for g in grid)
+    fixed = np.fft.rfftn(sample(target[2.0], mesh).reshape(shape))
+    soft = ndimage.gaussian_filter(own, 2.0 / OWN)
+    found = []
+    for flip, mirror, turn in product((False, True), (False, True), range(4)):
+
+        def oriented(v, flip=flip, mirror=mirror, turn=turn):
+            v = v[::-1] if flip else v
+            v = v[:, :, ::-1] if mirror else v
+            return np.ascontiguousarray(np.rot90(v, turn, (1, 2)))
+
+        v = oriented(soft)
+        moving = np.fft.rfftn(sample(v, mesh, OWN).reshape(shape))
+        overlap = np.fft.irfftn(moving * np.conj(fixed), shape)
+        shift = np.array(np.unravel_index(overlap.argmax(), shape))
+        shift = np.where(shift > np.array(shape) / 2, shift - shape, shift)
+        start = np.r_[shift, np.zeros(6)] / UNIT
+        r = refine(v, start, 6000, 2.0, 2)
+        found.append((r.fun, (flip, mirror, turn), r.x, oriented))
+    found.sort(key=lambda f: f[0])
+    _, way, pose, oriented = found[0]
+    print(f"  orientation {way}, NCC {-found[0][0]:.3f}; the next best {-found[1][0]:.3f}")
+    for sigma, count in ((1.0, 25000), (0.5, 60000)):
+        r = refine(oriented(ndimage.gaussian_filter(own, sigma / OWN)), pose, count, sigma, 6)
+        pose = r.x
+    return oriented(own), pose * UNIT, centre, -float(r.fun)
+
+
 def fit_reference(path: Path, phantom: str, seed: int):
     design = read(path, phantom, "Design")
     spread = np.array([3, 3, 3, 3, 3, 3, 0.02, 0.02, 0.02])
@@ -161,17 +224,26 @@ def measures(step: np.ndarray, truth: Truth) -> list[float]:
     ]
 
 
-def score(path: Path, phantom: str, system: str, poses: list) -> dict:
-    design, volume = read(path, phantom, "Design"), read(path, phantom, system)
+def score(path: Path, phantom: str, system: str | Path, poses: list) -> dict:
+    design = read(path, phantom, "Design")
     truth = read_truth(design)
-    quality = None
-    if system != REFERENCE:
+    placed, quality, voxel = np.zeros(9), None, VOXEL
+    if isinstance(system, Path):
+        reference = read(path, phantom, REFERENCE)
+        own = np.load(system).astype(np.float32)
+        volume, placed, centre, quality = tie(reference, own)
+        voxel = OWN
+    else:
+        volume = read(path, phantom, system)
+    if system in OTHERS:
         pose, quality = fit(volume, design, outline_of(design), np.zeros(9), 0)
         poses = [pose]
     rows, changed = [], []
     for pose in poses:
         points = move(truth.points, np.array(pose), truth.centre)
-        step = sample(volume, points)
+        if isinstance(system, Path):
+            points = move(points, placed, centre)
+        step = sample(volume, points, voxel)
         rows.append(measures(step, truth))
         changed.append(
             {k: float(np.sqrt(((step - v) ** 2).mean())) for k, v in truth.changed.items()}
@@ -179,7 +251,7 @@ def score(path: Path, phantom: str, system: str, poses: list) -> dict:
     blank = np.where(truth.outline, truth.step[truth.outline].mean(), 0).astype(np.float32)
     counts = [int(m.sum()) for m in (truth.outline, truth.material, truth.lumen)]
     return {
-        "own fit": [np.asarray(poses[0]).tolist(), quality],
+        "own fit": [np.asarray(placed if isinstance(system, Path) else poses[0]).tolist(), quality],
         "poses": rows,
         "changed": changed,
         "blank": measures(blank, truth),
@@ -204,6 +276,18 @@ def report(phantom: str, fits: list, results: dict) -> None:
     for name in OTHERS:
         pose, quality = results[name]["own fit"]
         print(f"  {name}: one fit of its own {np.round(pose, 3).tolist()}, NCC {quality:.4f}")
+    for name in [n for n in results if n not in (REFERENCE, *OTHERS)]:
+        own = results[name]
+        print(f"\n  {name} minus {REFERENCE}, pose by pose; NCC of the tie {own['own fit'][1]:.4f}")
+        ahead = []
+        for k, sign in ((0, -1), (1, 1), (2, 1)):
+            gaps = [a[k] - b[k] for a, b in zip(own["poses"], first["poses"], strict=True)]
+            ahead.append(all(sign * g > 0 for g in gaps))
+            print(f"    {MEASURES[k]:9}" + "".join(f"{g:+10.5f}" for g in gaps))
+        pairs = zip(own["changed"], first["changed"], strict=True)
+        margin = max(a[k] - b[k] for a, b in pairs for k in a)
+        print(f"    S1 for the changed designs, least favourable: {margin:+.5f}")
+        print("    ahead by the rule:", "yes" if all(ahead) and margin < 0 else "no")
     changed = {k: [c[k] for c in first["changed"]] for k in first["changed"][0]}
     print(f"  S1 of {REFERENCE} for the changed designs, mean over the poses")
     print("  " + ", ".join(f"{k} {np.mean(v):.5f}" for k, v in changed.items()))
@@ -213,9 +297,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("volumes", type=Path, help="3D refractive index reconstructions.mat")
     parser.add_argument("out", type=Path, help="JSON file for the scores")
+    parser.add_argument("--own", type=Path, help="folder with <phantom>_*.npy volumes of ours")
     parser.add_argument("--jobs", type=int, default=3, help="processes, about 2 GB each")
     a = parser.parse_args()
     saved = {}
+    systems = {p: [REFERENCE, *OTHERS] for p in PHANTOMS}
+    if a.own:
+        for p in PHANTOMS:
+            systems[p] += sorted(a.own.glob(f"{p}_*.npy"))
     with ProcessPoolExecutor(a.jobs) as pool:
         fits = {
             p: [pool.submit(fit_reference, a.volumes, p, s) for s in (1, 2, 3)] for p in PHANTOMS
@@ -224,10 +313,13 @@ def main() -> None:
         jobs = {
             (p, s): pool.submit(score, a.volumes, p, s, [pose.tolist() for pose, _ in fits[p]])
             for p in PHANTOMS
-            for s in (REFERENCE, *OTHERS)
+            for s in systems[p]
         }
         for p in PHANTOMS:
-            results = {s: jobs[p, s].result() for s in (REFERENCE, *OTHERS)}
+            results = {
+                s.stem.split("_", 1)[1] if isinstance(s, Path) else s: jobs[p, s].result()
+                for s in systems[p]
+            }
             report(p, fits[p], results)
             saved[p] = {"fits": [[q.tolist(), n] for q, n in fits[p]], "scores": results}
     a.out.write_text(json.dumps(saved, indent=1), "utf-8")

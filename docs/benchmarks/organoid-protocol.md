@@ -142,3 +142,9 @@ Written after a first-order run for MTLO and MLO on fields without the first cor
 - **The beam turns by a fraction of a bin between the exposures with and without the object.** In about half of the views of MTLO this left a phase slope of 0.5 rad and more beside the object. The slope is now fitted there, taken out and added to the direction of the illumination. The computed check has such a turn too: the ratio returns within 2.5 % of its scattered part, the directions within 0.01 bins.
 - **Rule for a view that is cut off:** on the rim of the lit area, 4 to 15 pixels wide, the field ratio smoothed over 3 pixels differs from 1 by more than 0.75 on more than 5 % of the pixels. The rule reads the fields only. It marks no view of MTLO.
 - MLO is scored twice, with all views and without the views the rule marks. The setting is the one chosen with all views; it is not chosen again. The rule for a win applies to the run with all views, the other is shown beside it.
+
+### 2026-12-29: how our volumes are tied to the published one
+
+Written before any volume of ours was scored. A volume of ours is turned and mirrored in the 16 possible ways about and along the optical axis, the best is found by the NCC with the published 878 nm volume, and nine parameters are then fitted as for the poses. The fit reads the published volume only. Check: the published volumes, resampled to our grid with a known pose, noise, a quarter turn and a flip, come back with a median error of 0.09 µm for a point, at most 0.23 µm.
+
+The rule marks 97 of the 180 views of MLO as cut off: 1 to 42, 44, 46 to 64 and 146 to 180. The first-order volumes of MLO describe the held-out views worse than an empty volume does (1.40 against 1); the multi-slice run starts from the best of them all the same, as listed.

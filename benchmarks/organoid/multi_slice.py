@@ -73,6 +73,12 @@ def main(folder: Path, phantom: str) -> None:
     volume, _, seconds = solve(np.ones(len(ratio), bool), weight, iterations)
     np.save(folder / f"{phantom}_multislice.npy", volume - N_OIL)
     print("kept", best[:4], f"all views {seconds:.1f} s", flush=True)
+    with np.load(folder / f"{phantom}_fields.npz") as file:
+        cut = file["cut"]
+    if cut.any():
+        volume, _, seconds = solve(~cut, weight, iterations)
+        np.save(folder / f"{phantom}_multislice_uncut.npy", volume - N_OIL)
+        print(f"the same without {cut.sum()} views that are cut off: {seconds:.1f} s", flush=True)
     (folder / f"{phantom}_multislice.json").write_text(json.dumps(rows, indent=1), "utf-8")
 
 
