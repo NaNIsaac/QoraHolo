@@ -126,3 +126,11 @@ The published volume of MTLO is close to the design. That of MLO is not: its low
 - Amplitude 1 and phase 0 are taken from the lit border of each view.
 - Check on a computed shell of 90 µm with the same index steps, six views, beam propagation, holograms with photon noise and 8-bit rounding: the ratio returns within 1.5 % of its scattered part, the directions within 0.01 bins.
 - In some views of MLO the object or its diffracted light reaches the edge of the lit field, so those views are incomplete. MTLO lies inside it in the views looked at.
+
+### 2026-12-29: candidate settings, listed before the first reconstruction
+
+The same for both phantoms. Grid 512 × 512 × 400 voxels of 0.3025 µm. Where the beam does not reach, the field ratio is 1 and is used as it stands; the held-out error counts the lit pixels only.
+
+First order: phase unwrapped by QoraHolo, amplitudes below 0.05 set to 0.05 before the logarithm. No solver; Gerchberg-Papoulis with 5, 10, 20 or 40 iterations; FISTA-TV with 20 iterations and a weight of 0.003, 0.01, 0.03 or 0.1. The best of each solver is run on all views and scored for the record.
+
+Multi-slice: start from the first-order setting with the lowest held-out error, run without the held-out views. All views in every step, with momentum, the automatic step and the obliquity weight; the index is not allowed below that of the oil. TV weight 0, 0.01, 0.03, 0.1 or 0.3 with 10 iterations, then the two best weights with 30. The best of these seven is run on all views and scored once.
