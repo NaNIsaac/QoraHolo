@@ -5,6 +5,9 @@
 Everything but the iterations is the setting that start.py kept. The numbers of iterations are the
 ones listed in docs/benchmarks/organoid-protocol.md. The design is not read. If more iterations
 lower the held-out error, the volume from all views is written as `<phantom>_longer.npy`.
+
+Held-out runs already in `<phantom>_longer.json` are read from it, so a stopped run goes on where it
+was. Delete that file after changing any step before this one.
 """
 
 import json
@@ -51,16 +54,18 @@ def main(folder: Path, phantom: str) -> None:
         )
         return volume, loss, time.perf_counter() - begin
 
-    rows = []
-    for iterations in ITERATIONS:
+    saved = folder / f"{phantom}_longer.json"
+    rows = json.loads(saved.read_text("utf-8")) if saved.exists() else []
+    done = {r[0] for r in rows}
+    for iterations in (n for n in ITERATIONS if n not in done):
         volume, loss, seconds = solve(~held, iterations)
         rows.append((iterations, residual(volume, *check), seconds, loss.tolist()))
+        saved.write_text(json.dumps(rows, indent=1), "utf-8")
         print(
             f"{iterations} iterations: residual {rows[-1][1]:.4f} {seconds:.0f} s, loss at every "
             f"30th {[float(f'{v:.3g}') for v in loss[::30]]}",
             flush=True,
         )
-    (folder / f"{phantom}_longer.json").write_text(json.dumps(rows, indent=1), "utf-8")
     iterations, error, *_ = min(rows, key=lambda r: r[1])
     if error >= before:
         print("more iterations do not lower the error; no new volume", flush=True)
