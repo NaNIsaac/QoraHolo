@@ -183,3 +183,19 @@ Only the start is changed. TV weight, iterations, views and the held-out views a
 - the same with 3 µm.
 
 The start with the lowest held-out error is kept if it is lower than that of the first start (0.875 for MLO, 0.282 for MTLO); otherwise the change is dropped for that phantom. A kept volume is run on all views and scored once with the regions, poses, tie and rule of the second scoring.
+
+### 2026-12-29: result of the first change, and the second: more iterations
+
+**After a first attempt that did not win.** Held-out errors of the starts, 30 iterations each:
+
+| Start | MLO | MTLO |
+|---|---:|---:|
+| first start | 0.875 | 0.2823 |
+| oil | 0.824 | 0.848 |
+| halved | 0.814 | 0.564 |
+| blurred by 1 µm | 0.810 | **0.2818** |
+| blurred by 3 µm | **0.790** | 0.2822 |
+
+The kept volumes, scored once: MLO 0.0189 / 0.0021 / 0.149 (S1, lumen contrast, NCC), behind the published volume and on every measure slightly worse than with the first start, although its held-out error is lower; MTLO 0.0081 / 0.0349 / 0.836, as before.
+
+Second change, listed before the run: 100 or 300 iterations in place of 30, with the starts kept above and all else the same, for both phantoms. This is **outside the settings listed for the rule** and cannot change the result of the benchmark. The number with the lowest held-out error is kept if it is lower than with 30 iterations, run on all views and scored once. If MLO levels off far above the error of MTLO, it is stuck and not merely slow, and more iterations are not tried.
