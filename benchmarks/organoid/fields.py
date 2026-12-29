@@ -8,8 +8,8 @@ Reads the 180 pairs of 878 nm holograms inside the archive and leaves `<phantom>
 (view, 2), the lateral frequencies (fy, fx) in 1/µm, `lit`, the pixels the beam reaches (the
 ratio is 1 elsewhere), and `cut`, the views in which the object runs out of them.
 
-The second form sends a computed object of
-the same size and index step through beam propagation, holograms and this code, and compares.
+The second form sends a computed object of the same size and index step through beam propagation,
+holograms and this code, and compares.
 """
 
 import argparse
