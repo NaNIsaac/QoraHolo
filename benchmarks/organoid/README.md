@@ -48,4 +48,5 @@ object through the hologram step and prints the errors.
 | `fields.py` | field ratios, illumination directions, lit pixels and cut-off views from the holograms |
 | `first_order.py` | Rytov with Gerchberg-Papoulis and TV, settings chosen on held-out views |
 | `multi_slice.py` | multi-slice beam propagation from the best first-order start, same choice |
+| `start.py`, `longer.py` | multi-slice from other starts, then with more iterations: later runs outside the rule, see the protocol |
 | `score.py` | fits the poses, ties our volumes to the published one, prints the scores pose by pose |
