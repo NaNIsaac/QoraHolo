@@ -170,3 +170,16 @@ Our volumes were scored once and **won on neither phantom**. The tie of our volu
 | MTLO, Rytov with TV | 0.0123 | 0.0292 | 0.650 | 0.909 |
 
 Only the tie is changed, **after these scores were seen**: every turn about the optical axis in steps of 10° is tried, with and without a flip and a mirror, and the turn is then free. It still reads the published volume and not the design. Checked before the second scoring on both published volumes with turns of 27° and -64° besides the flip and quarter turn: median error of a point 0.04 µm, at most 0.11 µm. Volumes, settings, poses, regions and the rule for a win are the same. The volumes are scored a second time with it, and both scorings are reported.
+
+### 2026-12-29: step 5, first change: the start of the multi-slice run
+
+**After a first attempt that did not win.** The reason is written in the [results](organoid-results.md): the phase of MLO cannot be unwrapped reliably, its first-order volume is a poor start, and the multi-slice run from it did not converge. Results of this step do not change the result of the benchmark and are marked as later ones.
+
+Only the start is changed. TV weight, iterations, views and the held-out views are those of the kept multi-slice setting of each phantom, and both phantoms go through the same procedure. Starts, listed before the run:
+
+- oil everywhere, which needs no unwrapped phase;
+- the index step of the first start, halved;
+- the first start blurred with a Gaussian of 1 µm;
+- the same with 3 µm.
+
+The start with the lowest held-out error is kept if it is lower than that of the first start (0.875 for MLO, 0.282 for MTLO); otherwise the change is dropped for that phantom. A kept volume is run on all views and scored once with the regions, poses, tie and rule of the second scoring.
