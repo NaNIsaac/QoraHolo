@@ -13,7 +13,7 @@ the three reconstructions its authors published. The data are
 
 Needs Python 3.12 or later, an NVIDIA GPU with 12 GB for the reconstructions, and QoraHolo built with
 the CUDA backend ([Quick start](../../README.md#quick-start)). Scoring alone needs neither the GPU nor
-QoraHolo.
+QoraHolo. The scripts import each other from their own folder, so run them without `python -I`.
 
 Get the record and check it:
 
