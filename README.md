@@ -165,6 +165,9 @@ repository's `docs/`, and the same pages read on GitHub:
 - [Measured phantom](docs/benchmarks/phantom-results.md) — QoraHolo beside three published reconstructions
   of one 3D-printed cell phantom, with what the comparison does not show ([protocol](docs/benchmarks/phantom-protocol.md),
   [how to run it](benchmarks/phantom/README.md))
+- [Organoid phantoms](docs/benchmarks/organoid-results.md) — two 3D-printed phantoms reconstructed from their raw
+  holograms, beside the volumes published with them: closer to the design than the published volume for one, further
+  from it for the other ([protocol](docs/benchmarks/organoid-protocol.md), [how to run it](benchmarks/organoid/README.md))
 - [Findings](docs/FINDINGS.md), [the paper draft](docs/PAPER.md) and [what BCDI and ODT share](docs/bcdi_vs_odt.md)
 
 The sidebars and the list of published pages come from [docs/nav.json](docs/nav.json).
@@ -514,7 +517,7 @@ src/cuda/           cuFFT + kernels
 src/common.hpp      index and physics helpers compiled for host and device
 tests/              GoogleTest; CUDA tests skip without a device
 bench/              per-stage timing
-benchmarks/         comparison with published reconstructions of a measured phantom
+benchmarks/         comparisons with published reconstructions of measured phantoms
 python/             nanobind module and the qoraholo package
 examples/           quickstart.cpp, readme_figure.py, bpm_figure.py
 ```
