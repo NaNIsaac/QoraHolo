@@ -67,3 +67,39 @@ If the multi-slice volumes do not win after step 4, the reason is written down b
 The published volumes had been opened: their total masses, their correlation with the design in fine structure, and sections of them had been looked at. S1, contrast and NCC over the region had not been computed.
 
 ## Amendments
+
+### 2026-12-29: the design has several index levels, regions and fit limits
+
+Made after a first scoring of the published volumes and before any reconstruction of these data with QoraHolo. That first run showed three errors in the text above:
+
+- **The designs are not one index with empty lumens.** The dense material has a step of 0.0377 and the nuclei about 0.022. The large lumen of MLO is designed with about 0.009, and the lumens of MTLO open to the outside. Filling enclosed holes found 47 lumen voxels in MLO and 19 in MTLO.
+- **The published 878 nm volume of MLO is shorter along the axis than the design by more than the 12 % allowed**, so its fit stopped at the limit.
+- The volumes of the other two instruments could not be tied to the 878 nm volume: the fits turned one of them by more than 35°.
+
+What applies from here on:
+
+- Outline: every voxel with a designed step above 0.005, closed over gaps of up to 8 µm, with enclosed holes filled. The region is this outline plus 1 µm.
+- Lumen contrast C: mean step where the design is above 0.03, minus mean step inside the outline where the design is below 0.0125, both at least 1 µm from any voxel outside their class. In the design it is 0.0284 for MLO and 0.0347 for MTLO, not 0.0377.
+- Limits of the fits: 15 µm, 10°, 25 % for the axial scale and 12 % for the lateral scales.
+- The volumes of the other two instruments get one fit of their own on the design. They are shown for information, and some of these fits end at a limit.
+
+The rule for a win, the changed designs and the three poses stay as they were.
+
+### 2026-12-29: values to beat
+
+`benchmarks/organoid/score.py`, high contrast, mean over the three poses with the largest minus the smallest in brackets:
+
+| Phantom | Volume | S1 | C | NCC | NCC inside | Mass ratio |
+|---|---|---|---|---|---|---|
+| MLO | **878 nm, to beat** | 0.0155 (0.0001) | 0.0085 (0.0001) | 0.413 (0.003) | 0.398 | 0.60 |
+| MLO | 632 nm | 0.0211 | 0.0031 | 0.290 | 0.255 | 0.24 |
+| MLO | third instrument | 0.0245 | 0.0007 | 0.251 | 0.243 | 0.06 |
+| MLO | blank shape | 0.0125 | 0 | 0.388 | 0 | 1.00 |
+| MTLO | **878 nm, to beat** | 0.0088 (0.0000) | 0.0311 (0.0000) | 0.793 (0.000) | 0.746 | 0.92 |
+| MTLO | 632 nm | 0.0174 | 0.0148 | 0.642 | 0.580 | 0.51 |
+| MTLO | third instrument | 0.0302 | 0.0014 | 0.296 | 0.255 | 0.06 |
+| MTLO | blank shape | 0.0100 | 0 | 0.636 | 0 | 1.00 |
+
+S1 of the 878 nm volumes for the changed designs lies between 0.0147 and 0.0168 for MLO and between 0.0084 and 0.0101 for MTLO.
+
+The published volume of MTLO is close to the design. That of MLO is not: its lower part is mostly noise, and the blank shape has a better S1. Its fitted length along the axis is 21 to 22 % below the design, against 10 % for MTLO. Part of that may be the fit following the noise and not the printed object, and our volumes are scored in the same poses.
