@@ -199,3 +199,30 @@ The start with the lowest held-out error is kept if it is lower than that of the
 The kept volumes, scored once: MLO 0.0189 / 0.0021 / 0.149 (S1, lumen contrast, NCC), behind the published volume and on every measure slightly worse than with the first start, although its held-out error is lower; MTLO 0.0081 / 0.0349 / 0.836, as before.
 
 Second change, listed before the run: 100 or 300 iterations in place of 30, with the starts kept above and all else the same, for both phantoms. This is **outside the settings listed for the rule** and cannot change the result of the benchmark. The number with the lowest held-out error is kept if it is lower than with 30 iterations, run on all views and scored once. If MLO levels off far above the error of MTLO, it is stuck and not merely slow, and more iterations are not tried.
+
+### 2026-12-29: result of the second change
+
+**After a first attempt that did not win, and outside the settings listed for the rule.** The benchmark stays not won, whatever these numbers say. Held-out errors:
+
+| Iterations | MLO, start blurred by 3 µm | MTLO, start blurred by 1 µm |
+|---|---:|---:|
+| 30 | 0.790 | 0.2818 |
+| 100 | 0.661 | 0.2753 |
+| 300 | **0.590** | **0.2751** |
+
+300 iterations were kept for both, run on all views and scored once with the regions, poses, tie and rule of the second scoring:
+
+| 878 nm, mean over three poses | S1, index RMSE | lumen contrast | NCC | NCC inside | mass ratio | NCC of the tie |
+|---|---:|---:|---:|---:|---:|---:|
+| MTLO, published | 0.0088 | 0.0311 | 0.793 | 0.746 | 0.92 | |
+| MTLO, 30 iterations, first start | 0.0081 | 0.0349 | 0.835 | 0.794 | 0.97 | |
+| MTLO, 300 iterations | 0.0069 | 0.0357 | 0.885 | 0.850 | 0.95 | 0.970 |
+| MTLO, blank shape | 0.0100 | 0 | 0.636 | 0 | 1.00 | |
+| MLO, published | 0.0155 | 0.0085 | 0.413 | 0.398 | 0.60 | |
+| MLO, 30 iterations, first start | 0.0187 | 0.0027 | 0.187 | 0.148 | 0.45 | |
+| MLO, 300 iterations | 0.0182 | 0.0081 | 0.284 | 0.271 | 0.57 | 0.534 |
+| MLO, blank shape | 0.0125 | 0 | 0.388 | 0 | 1.00 | |
+
+- MTLO is ahead of the published volume in every pose and for every changed design, by more than with 30 iterations. It is one phantom, printed and measured once by one group, and this setting was chosen after the scores of the first ones were known. Its lumen contrast is 3 % above that of the design (0.0347).
+- MLO is behind on all three measures in every pose, the lumen contrast by 0.0003 to 0.0005. The blank shape beats it on S1 and NCC. Its tie to the published volume is weak, so its scores are less certain than those of MTLO.
+- The held-out error of MLO fell again from 100 to 300 iterations, and its fit to the holograms still improved by 0.07 % an iteration at the end, but 0.590 is twice the error of MTLO. By the rule written above it counts as stuck, and more iterations are not tried. What holds it back is not shown; the unreliable phase of its fields and the 97 cut-off views remain the candidates.
