@@ -116,3 +116,13 @@ The first scoring of the published 878 nm volumes, with the regions and limits a
 S1 of the 878 nm volumes for the changed designs lies between 0.0147 and 0.0168 for MLO and between 0.0084 and 0.0101 for MTLO.
 
 The published volume of MTLO is close to the design. That of MLO is not: its lower part is mostly noise, and the blank shape has a better S1 (0.0125 against 0.0155), so a better S1 than the published volume of MLO proves little by itself. Its fitted length along the axis is 21 to 22 % below the design, against 10 % for MTLO. Part of that may be the fit following the noise and not the printed object, and our volumes are scored in the same poses.
+
+### 2026-12-29: holograms to fields
+
+`benchmarks/organoid/fields.py`, before any reconstruction:
+
+- Fields of 512 × 512 pixels of 0.3025 µm, field with the object over field without it. All 180 directions of both phantoms lie on a circle of 167.9 bins, spread 0.9 bins or less.
+- The beam does not reach the corners of the image. Where the amplitude of the reference is below a tenth of its 90th percentile, the ratio is set to 1; the limit was chosen from the noise of six views, which rises steeply below it. 88 % of the pixels stay, and only they count for the held-out error.
+- Amplitude 1 and phase 0 are taken from the lit border of each view.
+- Check on a computed shell of 90 µm with the same index steps, six views, beam propagation, holograms with photon noise and 8-bit rounding: the ratio returns within 1.5 % of its scattered part, the directions within 0.01 bins.
+- In some views of MLO the object or its diffracted light reaches the edge of the lit field, so those views are incomplete. MTLO lies inside it in the views looked at.
