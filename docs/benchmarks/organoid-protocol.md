@@ -134,3 +134,11 @@ The same for both phantoms. Grid 512 × 512 × 400 voxels of 0.3025 µm. Where t
 First order: phase unwrapped by QoraHolo, amplitudes below 0.05 set to 0.05 before the logarithm. No solver; Gerchberg-Papoulis with 5, 10, 20 or 40 iterations; FISTA-TV with 20 iterations and a weight of 0.003, 0.01, 0.03 or 0.1. The best of each solver is run on all views and scored for the record.
 
 Multi-slice: start from the first-order setting with the lowest held-out error, run without the held-out views. All views in every step, with momentum, the automatic step and the obliquity weight; the index is not allowed below that of the oil. TV weight 0, 0.01, 0.03, 0.1 or 0.3 with 10 iterations, then the two best weights with 30. The best of these seven is run on all views and scored once.
+
+### 2026-12-29: tilt between the exposures, and views that are cut off
+
+Written after a first-order run for MTLO and MLO on fields without the first correction. That run is discarded; of its results only held-out errors were seen, no score against the design. The candidate settings stay as listed.
+
+- **The beam turns by a fraction of a bin between the exposures with and without the object.** In about half of the views of MTLO this left a phase slope of 0.5 rad and more beside the object. The slope is now fitted there, taken out and added to the direction of the illumination. The computed check has such a turn too: the ratio returns within 2.5 % of its scattered part, the directions within 0.01 bins.
+- **Rule for a view that is cut off:** on the rim of the lit area, 4 to 15 pixels wide, the field ratio smoothed over 3 pixels differs from 1 by more than 0.75 on more than 5 % of the pixels. The rule reads the fields only. It marks no view of MTLO.
+- MLO is scored twice, with all views and without the views the rule marks. The setting is the one chosen with all views; it is not chosen again. The rule for a win applies to the run with all views, the other is shown beside it.

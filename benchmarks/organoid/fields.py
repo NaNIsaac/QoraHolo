@@ -5,8 +5,10 @@
 
 Reads the 180 pairs of 878 nm holograms inside the archive and leaves `<phantom>_fields.npz`:
 `ratio` (view, y, x), the field with the object over the field without it, and `illumination`
-(view, 2), the lateral frequencies (fy, fx) in 1/µm, and `lit`, the pixels the beam reaches; the
-ratio is 1 elsewhere. The second form sends a computed object of
+(view, 2), the lateral frequencies (fy, fx) in 1/µm, `lit`, the pixels the beam reaches (the
+ratio is 1 elsewhere), and `cut`, the views in which the object runs out of them.
+
+The second form sends a computed object of
 the same size and index step through beam propagation, holograms and this code, and compares.
 """
 
@@ -31,6 +33,7 @@ SMALL = 512
 PIXEL = CAMERA * SIDE / SMALL
 RADIUS = NA / WAVELENGTH / BIN
 DARK = 0.1
+CUT = 0.05
 
 
 def geometry() -> qh.Geometry:
@@ -62,23 +65,50 @@ def lit(reference: np.ndarray) -> np.ndarray:
     return amplitude > DARK * np.percentile(amplitude, 90)
 
 
-def level(ratio: np.ndarray, use: np.ndarray, border: int = 40) -> np.ndarray:
-    """Amplitude 1 and phase 0 on the lit border, by the pixels that agree with most of it."""
-    edge = use.copy()
-    edge[border:-border, border:-border] = False
-    values = ratio[edge]
-    middle = np.exp(1j * np.angle((values / np.abs(values)).sum()))
-    for _ in range(5):
-        near = values[np.abs(np.angle(values / middle)) < 0.6]
-        middle = np.exp(1j * np.angle((near / np.abs(near)).sum()))
-    return ratio / (np.median(np.abs(near)) * middle)
+def level(ratio: np.ndarray, use: np.ndarray, border: int = 60) -> tuple[np.ndarray, np.ndarray]:
+    """Amplitude 1 and phase 0 beside the object, and the tilt that was taken out for it.
+
+    Between the two exposures the beam turns by a fraction of a bin. The phase plane is fitted on
+    the lit pixels near the edge that agree with most of them; its slope, in 1/µm, belongs to the
+    direction of the illumination.
+    """
+    edge = ndimage.distance_transform_edt(np.pad(use, 1))[1:-1, 1:-1]
+    edge = use & (edge > 3) & (edge <= border)
+    wave = np.exp(1j * np.angle(ratio))
+    rows, columns = np.nonzero(edge)
+    at = np.stack([rows, columns]) - SMALL / 2
+    values = wave[edge]
+    slopes = np.arange(-1.5, 1.51, 0.1) / SMALL
+    phasors = [np.exp(-2j * np.pi * np.outer(slopes, a)) for a in at[:, ::7]]
+    peaks = np.abs((phasors[0] * values[::7]) @ phasors[1].T)
+    y, x = np.unravel_index(peaks.argmax(), peaks.shape)
+    slope = np.array([slopes[y], slopes[x]])
+    offset = np.angle((values * np.exp(-2j * np.pi * slope @ at)).sum())
+    for _ in range(10):
+        left = np.angle(values * np.exp(-1j * (2 * np.pi * slope @ at + offset)))
+        near = np.abs(left) < 0.6
+        design = np.c_[2 * np.pi * at[:, near].T, np.ones(near.sum())]
+        change = np.linalg.lstsq(design, left[near], rcond=None)[0]
+        slope, offset = slope + change[:2], offset + change[2]
+    grid = np.mgrid[:SMALL, :SMALL] - SMALL / 2
+    plane = np.exp(1j * (2 * np.pi * np.tensordot(slope, grid, 1) + offset))
+    return ratio / (np.median(np.abs(ratio[edge][near])) * plane), slope / PIXEL
+
+
+def reach(ratio: np.ndarray, use: np.ndarray) -> float:
+    """Share of the rim of the lit area, 4 to 15 pixels wide, where the object still shows."""
+    weight = np.maximum(ndimage.gaussian_filter(use.astype(float), 3), 1e-3)
+    parts = [ndimage.gaussian_filter(p * use, 3) / weight for p in (ratio.real - 1, ratio.imag)]
+    inside = ndimage.distance_transform_edt(np.pad(use, 1))[1:-1, 1:-1]
+    rim = (inside > 3) & (inside <= 15)
+    return float((np.hypot(*parts)[rim] > 0.75).mean())
 
 
 def pair(sample: np.ndarray, reference: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     background = field(reference)
     use = lit(background)
-    ratio = level(qh.field_ratio(field(sample), background), use)
-    return np.where(use, ratio, 1), direction(background), use
+    ratio, tilt = level(qh.field_ratio(field(sample), background), use)
+    return np.where(use, ratio, 1), direction(background) + tilt, use
 
 
 def measured(archive: Path, phantom: str) -> list[np.ndarray]:
@@ -125,8 +155,10 @@ def simulated(size: float = 90.0, step: float = 0.0377, views: int = 6) -> None:
     for k in range(views):
         fy, fx = true[k] / BIN
         tilt = np.exp(2j * np.pi * (fy * small[0] + fx * small[1]) / SMALL)
+        turn = np.array([0.15, -0.1]) * (-1) ** k
+        drift = np.exp(2j * np.pi * np.tensordot(turn, small, 1) / SMALL + 0.8j)
         images = []
-        for wave in (ratio[k] * tilt, tilt):
+        for wave in (ratio[k] * tilt * drift, tilt):
             large = np.zeros((SIDE, SIDE), complex)
             part = slice((SIDE - SMALL) // 2, (SIDE + SMALL) // 2)
             large[part, part] = np.fft.fftshift(np.fft.fft2(np.fft.ifftshift(wave)))
@@ -136,11 +168,12 @@ def simulated(size: float = 90.0, step: float = 0.0377, views: int = 6) -> None:
             image = np.rint(rng.poisson(image / image.max() * 1e4) / 1e4 * 230)
             images.append(image.astype(np.float32))
         found, where, use = pair(*images)
-        want = level(ratio[k], use)
+        want = np.where(use, level(ratio[k], use)[0], 1)
         error = np.linalg.norm(found - want) / np.linalg.norm(want - 1)
+        off = np.abs(where - true[k] - turn * BIN).max() / BIN
         print(
             f"view {k}: error of the ratio {error:.4f} of its scattered part, "
-            f"direction off by {np.abs(where - true[k]).max() / BIN:.3f} bins, largest phase "
+            f"direction off by {off:.3f} bins, largest phase "
             f"{qh.unwrap(np.angle(want).astype(np.float32)).max():.1f} rad",
             flush=True,
         )
@@ -156,7 +189,16 @@ def main() -> None:
     if a.simulate:
         return simulated()
     ratio, illumination, use = measured(a.archive, a.phantom)
-    np.savez(a.out / f"{a.phantom}_fields.npz", ratio=ratio, illumination=illumination, lit=use)
+    share = np.array([reach(*view) for view in zip(ratio, use, strict=True)])
+    np.savez(
+        a.out / f"{a.phantom}_fields.npz",
+        ratio=ratio,
+        illumination=illumination,
+        lit=use,
+        cut=share > CUT,
+    )
+    print(f"views with the object on more than {CUT:.0%} of the rim: {(share > CUT).sum()}")
+    print("  numbered from 1:", (np.flatnonzero(share > CUT) + 1).tolist())
     radius = np.hypot(*illumination.T) / BIN
     phase = qh.unwrap(np.angle(ratio[:: VIEWS // 6]).astype(np.float32))
     print(a.phantom, ratio.shape, f"pixel {PIXEL:.4f} µm")
