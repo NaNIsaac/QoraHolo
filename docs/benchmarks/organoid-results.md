@@ -69,7 +69,7 @@ enough to win is not shown.
 ## First scoring and the change after it
 
 In the first scoring the registration of our volumes to the published one allowed quarter turns and
-10° around them. Our volumes are turned by about 243° to 245°, so the three ties of MTLO stopped at the
+10° around them. Our volumes are turned by 242° to 245°, so the three ties of MTLO stopped at the
 limit, and those of MLO disagreed about which way is up.
 
 | First scoring, faulty tie | S1 | lumen contrast | NCC | NCC of the tie | NCC of the tie, second scoring |
