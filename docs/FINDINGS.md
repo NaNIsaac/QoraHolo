@@ -2,7 +2,14 @@
 
 What this repository has shown so far, newest first. Each item links its evidence.
 
-Every result here comes from synthetic data and model comparisons; none involves a measurement.
+F1 to F5 use synthetic data and model comparisons; none of them involves a measurement. The results on measured phantoms are summed up below.
+
+## Now (2026-12-30)
+
+- Question: On a real measurement of a known object, is a QoraHolo reconstruction better than the published ones of the same data?
+- Answer: On two of three measured phantoms it is ahead on all three measures, by rules written beforehand: the cell phantom at 633 nm (index RMSE 0.0084 against the best published 0.0089) and the organoid phantom MTLO at 878 nm (0.0081 against 0.0088). The organoid phantom MLO is behind on all three, so the organoid benchmark, which needs both, is not won.
+- Not shown: That the inside of the cell is resolved: the nucleus contrast is a fifth of the designed one, and a blank cell of the right shape has a lower RMSE. Each phantom was printed and measured by one group, one time per wavelength, and the lead on MTLO appeared only in a second scoring, after a fault in our registration was fixed.
+- Evidence: [cell phantom](benchmarks/phantom-results.md), [organoid phantoms](benchmarks/organoid-results.md)
 
 ## F3: The sphere forward models agree with independent codes; Rytov's error grows with Δn
 - Question: Do QoraHolo's sphere forward fields agree with independent codes (qpsphere, vector Mie theory)?
